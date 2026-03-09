@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Fair March 2026 | Student Locator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #2563eb;
+            --accent-soft: #dbeafe;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text-secondary: #64748b;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px -5px rgba(0,0,0,0.05);
+            margin-top: 20px;
+        }
+        header { text-align: center; margin-bottom: 2rem; }
+        h1 { margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.025em; color: var(--primary); }
+        .subtitle { color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.95rem; }
+        
+        .search-wrapper { position: relative; margin-bottom: 1.5rem; }
+        .search-box {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            outline: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+            background: #fff;
+        }
+        .search-box:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+        #results { display: none; margin-top: 1.5rem; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .student-header {
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .session-grid { display: grid; gap: 12px; }
+        .session-item {
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+        }
+        .session-item:hover { border-color: var(--accent); }
+        
+        .session-num {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+        .location { font-weight: 700; font-size: 1.05rem; line-height: 1.4; color: var(--primary); }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            color: #ef4444;
+            margin-top: 2rem;
+            font-weight: 600;
+            padding: 20px;
+            border-radius: 12px;
+            background: #fef2f2;
+        }
+
+        .suggestions {
+            position: absolute;
+            top: 105%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            display: none;
+        }
+        .suggestion-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover { background: var(--bg); color: var(--accent); }
+
+        .footer { margin-top: 2.5rem; text-align: center; font-size: 0.8rem; color: #94a3b8; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Career Fair 2026</h1>
+        <p class="subtitle">Search your name to find your sessions</p>
+    </header>
+
+    <div class="search-wrapper">
+        <input type="text" id="studentSearch" class="search-box" placeholder="Start typing your name..." autocomplete="off">
+        <div id="suggestions" class="suggestions"></div>
+    </div>
+    
+    <div id="noResults" class="no-results">
+        Could not find that student.<br>
+        <span style="font-size: 0.8rem; font-weight: 400; color: #7f1d1d; margin-top: 5px; display: block;">Check spelling or try searching first name only.</span>
+    </div>
+
+    <div id="results">
+        <div id="displayName" class="student-header"></div>
+        <div class="session-grid">
+            <div class="session-item">
+                <div class="session-num">Session 1</div>
+                <div id="s1" class="location"></div>
+            </div>
+            <div class="session-item">
+                <div class="session-num">Session 2</div>
+                <div id="s2" class="location"></div>
+            </div>
+            <div class="session-item">
+                <div class="session-num">Session 3</div>
+                <div id="s3" class="location"></div>
+            </div>
+            <div class="session-item">
+                <div class="session-num">Session 4</div>
+                <div id="s4" class="location"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">March 2026 Career Fair Attendance Portal</div>
+</div>
+
+<script>
+    // COMPLETE DATASET OF ALL 150 STUDENTS
+    const data = [
+        {"n": "Ada Ongor", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi"]}, 
+        {"n": "Adam Schoenauer", "s": ["Room 210 - ilkerk kocyigit", "Room 113 - Timothy Gr\u00fcnberg", "Room 313 - Atakan \u00d6ztuncer", "Room 313 - Atakan \u00d6ztuncer"]}, 
+        {"n": "Aditya Jindal", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 113 - Timothy Gr\u00fcnberg", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Ahmed Allateef", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 113 - Timothy Gr\u00fcnberg", "Room 115 - Dr Saltuk Karayalcin", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Aiden Baek", "s": ["Room 109 - Hasan Kaan Biricik", "Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Ailana Mostert Denmon", "s": ["Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 308 - Can Oz"]}, 
+        {"n": "Alan Funloer", "s": ["Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas", "Room 223 - Corneliu Eftodi", "Room 311 - Gaye Bumin"]}, 
+        {"n": "Alex Midmer", "s": ["Room 109 - Hasan Kaan Biricik", "Room 115 - Dr Saltuk Karayalcin", "Room 114 - Oussama Najjar", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Alissa Shahzad", "s": ["Room 305 - Mayada El Sabah", "Room 217 - Selma Erge\u00e7", "Room 308 - Can Oz", "Room 214 - Todd Ashley"]}, 
+        {"n": "Alize Voyles", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", null]}, 
+        {"n": "Almira Tarakci", "s": ["Room 305 - Mayada El Sabah", "Room 304 - Jessica Carmikli", "Room 116 - Cengizhan Yilmaz", "Room 308 - Can Oz"]}, 
+        {"n": "Amelia Dascalescu", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz", null]}, 
+        {"n": "Amir Darwish", "s": ["Room 304 - Jessica Carmikli", "Room 109 - Hasan Kaan Biricik", "Room 117 - Eliseo Barcas", "Room 114 - Oussama Najjar"]}, 
+        {"n": "Amira Najjar", "s": ["Room 223 - Corneliu Eftodi", "Room 115 - Dr Saltuk Karayalcin", "Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Amitis sadid", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Anatolya Aklan", "s": ["Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 214 - Todd Ashley", "Room 114 - Oussama Najjar"]}, 
+        {"n": "Anisa Turkyilmaz", "s": ["Room 117 - Eliseo Barcas", "Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Anita Dulamea", "s": ["Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Anvi Gupta", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz"]}, 
+        {"n": "Arel Ozdemir", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg"]}, 
+        {"n": "Arian Ozturk", "s": ["Room 210 - ilkerk kocyigit", "Room 113 - Timothy Gr\u00fcnberg", "Room 115 - Dr Saltuk Karayalcin", "Room 313 - Atakan \u00d6ztuncer"]}, 
+        {"n": "Arsalan Hassen", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Ates koca", "s": ["Room 117 - Eliseo Barcas", "Room 114 - Oussama Najjar", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7"]}, 
+        {"n": "Avesta Harman", "s": ["Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 304 - Jessica Carmikli", null]}, 
+        {"n": "Ayin Shin", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Baktash Ghourwal", "s": ["Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi"]}, 
+        {"n": "Basak G\u00fcnd\u00fcz", "s": ["Room 116 - Cengizhan Yilmaz", "Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer", "Room 214 - Todd Ashley"]}, 
+        {"n": "Bastian Kienhuis", "s": ["Room 210 - ilkerk kocyigit", "Room 315 - Hafsa Zuberi", "Room 113 - Timothy Gr\u00fcnberg", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Belen Nasit", "s": ["Room 210 - ilkerk kocyigit", "Room 109 - Hasan Kaan Biricik", "Room 315 - Hafsa Zuberi", "Room 113 - Timothy Gr\u00fcnberg"]}, 
+        {"n": "Canbi Yi", "s": ["Room 109 - Hasan Kaan Biricik", "Room 210 - ilkerk kocyigit", "Room 113 - Timothy Gr\u00fcnberg", "Room 315 - Hafsa Zuberi"]}, 
+        {"n": "Chaeeun Seung", "s": ["Room 116 - Cengizhan Yilmaz", "Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah", "Room 113 - Timothy Gr\u00fcnberg"]}, 
+        {"n": "Chanhee Kim", "s": ["Room 114 - Oussama Najjar", "Room 304 - Jessica Carmikli", "Room 115 - Dr Saltuk Karayalcin", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Daeun Lee", "s": ["Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 117 - Eliseo Barcas", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Deniz Tanik", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg"]}, 
+        {"n": "Deniza Taalaibek", "s": ["Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 308 - Can Oz", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Devansh Dey", "s": ["Room 101 - Sezen Sungur Saral", "Room 114 - Oussama Najjar", "Room 109 - Hasan Kaan Biricik", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Dimah Natiq", "s": ["Room 305 - Mayada El Sabah", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 109 - Hasan Kaan Biricik", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Ediz Mert", "s": ["Room 109 - Hasan Kaan Biricik", "Room 210 - ilkerk kocyigit", "Room 214 - Todd Ashley", "Room 308 - Can Oz"]}, 
+        {"n": "Efe Sahin", "s": ["Room 114 - Oussama Najjar", "Room 311 - Gaye Bumin", "Room 308 - Can Oz", "Room 217 - Selma Erge\u00e7"]}, 
+        {"n": "Ela Kavukcu", "s": ["Room 305 - Mayada El Sabah", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 109 - Hasan Kaan Biricik", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Elen Shkodra", "s": ["Room 117 - Eliseo Barcas", "Room 114 - Oussama Najjar", "Room 115 - Dr Saltuk Karayalcin", "Room 101 - Sezen Sungur Saral"]}, 
+        {"n": "Elida Sahin", "s": ["Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 308 - Can Oz"]}, 
+        {"n": "Elif Aksoy", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Emmanuel Bekdas", "s": ["Room 315 - Hafsa Zuberi", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Erin Akcura", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 311 - Gaye Bumin", "Room 101 - Sezen Sungur Saral", "Room 214 - Todd Ashley"]}, 
+        {"n": "Farah Ferhangil", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 116 - Cengizhan Yilmaz", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 311 - Gaye Bumin"]}, 
+        {"n": "Fatih Riansyah", "s": ["Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Felecia Roles", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 214 - Todd Ashley", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Gandom Biria", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 109 - Hasan Kaan Biricik", "Room 101 - Sezen Sungur Saral", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Garrison O'Connor", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Geonha Park", "s": ["Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas", "Room 101 - Sezen Sungur Saral", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Haeju Yang", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah", "Room 116 - Cengizhan Yilmaz", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Haemin Yang", "s": ["Room 116 - Cengizhan Yilmaz", "Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
+        {"n": "Hamza Ahmad", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg"]}, 
+        {"n": "Hira Korkut", "s": ["Room 305 - Mayada El Sabah", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi"]}, 
+        {"n": "Hisham Saeb", "s": ["Room 117 - Eliseo Barcas", "Room 109 - Hasan Kaan Biricik", "Room 114 - Oussama Najjar", "Room 101 - Sezen Sungur Saral"]}, 
+        {"n": "Hyeseong Lee", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 210 - ilkerk kocyigit", "Room 315 - Hafsa Zuberi", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Hyoeun Jun", "s": ["Room 117 - Eliseo Barcas", "Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Hyoseo Park", "s": ["Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
+        {"n": "Iman Lekic", "s": ["Room 210 - ilkerk kocyigit", "Room 109 - Hasan Kaan Biricik", "Room 305 - Mayada El Sabah", "Room 214 - Todd Ashley"]}, 
+        {"n": "Inseo Yoon", "s": ["Room 308 - Can Oz", "Room 223 - Corneliu Eftodi", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 311 - Gaye Bumin"]}, 
+        {"n": "Jabu jiang", "s": ["Room 116 - Cengizhan Yilmaz", "Room 313 - Atakan \u00d6ztuncer", "Room 304 - Jessica Carmikli", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Jeonghyun Lee", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 210 - ilkerk kocyigit", "Room 313 - Atakan \u00d6ztuncer", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Jihoon Lee", "s": ["Room 210 - ilkerk kocyigit", "Room 109 - Hasan Kaan Biricik", "Room 113 - Timothy Gr\u00fcnberg", "Room 313 - Atakan \u00d6ztuncer"]}, 
+        {"n": "Jiwon Lee", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 308 - Can Oz", "Room 313 - Atakan \u00d6ztuncer"]}, 
+        {"n": "Joongwan Choi", "s": ["Room 304 - Jessica Carmikli", "Room 308 - Can Oz", "Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Joongyun Choi", "s": ["Room 116 - Cengizhan Yilmaz", "Room 304 - Jessica Carmikli", "Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer"]}, 
+        {"n": "Julia Garzia", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 117 - Eliseo Barcas", "Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral"]}, 
+        {"n": "Junhyuk shim", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah", "Room 116 - Cengizhan Yilmaz", "Room 308 - Can Oz"]}, 
+        {"n": "Kayra Artam", "s": ["Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Kayra Ersoy", "s": ["Room 315 - Hafsa Zuberi", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Kenan Pasa", "s": ["Room 109 - Hasan Kaan Biricik", "Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 315 - Hafsa Zuberi"]}, 
+        {"n": "Laith Najjar", "s": ["Room 308 - Can Oz", "Room 311 - Gaye Bumin", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 217 - Selma Erge\u00e7"]}, 
+        {"n": "Lara Albayrak", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 115 - Dr Saltuk Karayalcin", "Room 117 - Eliseo Barcas", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Lars Dullaert", "s": ["Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 308 - Can Oz", "Room 101 - Sezen Sungur Saral"]}, 
+        {"n": "Leah Helmers", "s": ["Room 305 - Mayada El Sabah", "Room 113 - Timothy Gr\u00fcnberg", "Room 115 - Dr Saltuk Karayalcin", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Leyla Ferhangil", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 114 - Oussama Najjar", "Room 304 - Jessica Carmikli", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Lila Bag", "s": ["Room 210 - ilkerk kocyigit", "Room 313 - Atakan \u00d6ztuncer", "Room 113 - Timothy Gr\u00fcnberg", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Liam Munce", "s": ["Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer", "Room 304 - Jessica Carmikli", "Room 116 - Cengizhan Yilmaz"]}, 
+        {"n": "Luca Mostert", "s": ["Room 308 - Can Oz", "Room 116 - Cengizhan Yilmaz", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 223 - Corneliu Eftodi"]}, 
+        {"n": "Lucas Cochon Kalyoncuoglu", "s": ["Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas", "Room 311 - Gaye Bumin", "Room 315 - Hafsa Zuberi"]}, 
+        {"n": "Marina Alamdari", "s": ["Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Martin Davalos Cortez", "s": ["Room 308 - Can Oz", "Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Maya Mastorakis", "s": ["Room 101 - Sezen Sungur Saral", "Room 117 - Eliseo Barcas", "Room 109 - Hasan Kaan Biricik", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Maryam Salifova", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 308 - Can Oz", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 217 - Selma Erge\u00e7"]}, 
+        {"n": "Max gottardo", "s": ["Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Mayada El Sabah", "s": [null, null, null, null]}, 
+        {"n": "Mehmet Kaan Biricik", "s": ["Room 223 - Corneliu Eftodi", "Room 308 - Can Oz", "Room 311 - Gaye Bumin", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
+        {"n": "Melisa Bag", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Milo CollinsDowns", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 109 - Hasan Kaan Biricik", "Room 210 - ilkerk kocyigit", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Minjae Jang", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Minkyum Seung", "s": ["Room 210 - ilkerk kocyigit", "Room 109 - Hasan Kaan Biricik", "Room 113 - Timothy Gr\u00fcnberg", "Room 315 - Hafsa Zuberi"]}, 
+        {"n": "Minseo Kang", "s": ["Room 305 - Mayada El Sabah", "Room 113 - Timothy Gr\u00fcnberg", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Mira Goker", "s": ["Room 117 - Eliseo Barcas", "Room 116 - Cengizhan Yilmaz", "Room 114 - Oussama Najjar", "Room 217 - Selma Erge\u00e7"]}, 
+        {"n": "Mustafo gaibillaev", "s": ["Room 223 - Corneliu Eftodi", "Room 101 - Sezen Sungur Saral", "Room 115 - Dr Saltuk Karayalcin", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Muzamel Noori", "s": ["Room 117 - Eliseo Barcas", "Room 304 - Jessica Carmikli", "Room 115 - Dr Saltuk Karayalcin", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Natalie Ochieng", "s": ["Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral"]}, 
+        {"n": "Nazli Oren", "s": ["Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 109 - Hasan Kaan Biricik", "Room 114 - Oussama Najjar"]}, 
+        {"n": "Neila Ibrahimov", "s": ["Room 101 - Sezen Sungur Saral", "Room 115 - Dr Saltuk Karayalcin", "Room 109 - Hasan Kaan Biricik", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Nesimi Uraz Fatinoglu", "s": ["Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 117 - Eliseo Barcas", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Nisa Yuksel", "s": ["Room 305 - Mayada El Sabah", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 223 - Corneliu Eftodi", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Nour chebli", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 117 - Eliseo Barcas", "Room 109 - Hasan Kaan Biricik", "Room 114 - Oussama Najjar"]}, 
+        {"n": "Oguzhan Meredov", "s": ["Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 214 - Todd Ashley", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Olga Stefanska", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz"]}, 
+        {"n": "Omar Darwish", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 117 - Eliseo Barcas", "Room 304 - Jessica Carmikli", "Room 114 - Oussama Najjar"]}, 
+        {"n": "Omar Mohamad Chebli", "s": ["Room 308 - Can Oz", "Room 116 - Cengizhan Yilmaz", "Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi"]}, 
+        {"n": "Omar Mahamud", "s": ["Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 313 - Atakan \u00d6ztuncer", "Room 113 - Timothy Gr\u00fcnberg"]}, 
+        {"n": "Ozgur Ozel", "s": ["Room 217 - Selma Erge\u00e7", "Room 308 - Can Oz", "Room 214 - Todd Ashley", null]}, 
+        {"n": "Paloma Barcas", "s": ["Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Pietro Ennaboulssi", "s": ["Room 305 - Mayada El Sabah", "Room 116 - Cengizhan Yilmaz", "Room 313 - Atakan \u00d6ztuncer", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Radin Azimi", "s": ["Room 304 - Jessica Carmikli", "Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Rana Basim Sabri", "s": ["Room 223 - Corneliu Eftodi", "Room 311 - Gaye Bumin", "Room 114 - Oussama Najjar", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
+        {"n": "Rashaad Muftie", "s": ["Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 223 - Corneliu Eftodi"]}, 
+        {"n": "Rebecca Tripaldella", "s": ["Room 305 - Mayada El Sabah", "Room 304 - Jessica Carmikli", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz"]}, 
+        {"n": "Rosha Karamzadeh", "s": ["Room 308 - Can Oz", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Ruiqi Ding", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Runa Sugano", "s": ["Room 305 - Mayada El Sabah", "Room 223 - Corneliu Eftodi", "Room 311 - Gaye Bumin", "Room 101 - Sezen Sungur Saral"]}, 
+        {"n": "Sarp Bulut", "s": ["Room 101 - Sezen Sungur Saral", "Room 115 - Dr Saltuk Karayalcin", "Room 109 - Hasan Kaan Biricik", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Selim Abayev", "s": ["Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral", "Room 109 - Hasan Kaan Biricik", "Room 114 - Oussama Najjar"]}, 
+        {"n": "Selim G\u00f6nen\u00e7er", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 210 - ilkerk kocyigit", "Room 113 - Timothy Gr\u00fcnberg"]}, 
+        {"n": "Semin Lee", "s": ["Room 101 - Sezen Sungur Saral", "Room 114 - Oussama Najjar", "Room 109 - Hasan Kaan Biricik", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Seoyeon Kang", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 210 - ilkerk kocyigit", "Room 109 - Hasan Kaan Biricik"]}, 
+        {"n": "Serhan Hyuner", "s": ["Room 109 - Hasan Kaan Biricik", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg"]}, 
+        {"n": "Shahzain Qureshi", "s": ["Room 114 - Oussama Najjar", "Room 109 - Hasan Kaan Biricik", "Room 304 - Jessica Carmikli", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "Shreshtha Roy", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 116 - Cengizhan Yilmaz", "Room 308 - Can Oz", "Room 311 - Gaye Bumin"]}, 
+        {"n": "Sinan Eksioglu", "s": ["Room 116 - Cengizhan Yilmaz", "Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
+        {"n": "Sohoo Park", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg", "Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Soyeon park", "s": ["Room 311 - Gaye Bumin", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 223 - Corneliu Eftodi", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Stella Grunberg", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 109 - Hasan Kaan Biricik", "Room 315 - Hafsa Zuberi", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Sullivan Kidwell", "s": ["Room 109 - Hasan Kaan Biricik", "Room 308 - Can Oz", "Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi"]}, 
+        {"n": "Tara Atanaskovic", "s": ["Room 304 - Jessica Carmikli", "Room 116 - Cengizhan Yilmaz", "Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah"]}, 
+        {"n": "Tara Gasser", "s": ["Room 101 - Sezen Sungur Saral", "Room 109 - Hasan Kaan Biricik", "Room 114 - Oussama Najjar", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Tarik Jahoski", "s": ["Room 114 - Oussama Najjar", "Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Taylor Temole-Ezaley", "s": ["Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 117 - Eliseo Barcas", "Room 304 - Jessica Carmikli"]}, 
+        {"n": "Toprak Ko\u00e7yi\u011fit", "s": ["Room 210 - ilkerk kocyigit", "Room 113 - Timothy Gr\u00fcnberg", "Room 313 - Atakan \u00d6ztuncer", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "Unai Reneses Iriarte", "s": ["Room 223 - Corneliu Eftodi", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 308 - Can Oz"]}, 
+        {"n": "Viktor Atanaskovic", "s": ["Room 304 - Jessica Carmikli", "Room 308 - Can Oz", "Room 305 - Mayada El Sabah", "Room 116 - Cengizhan Yilmaz"]}, 
+        {"n": "Xinyue Qiu", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 115 - Dr Saltuk Karayalcin", "Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "Yaseen Elgebely", "s": ["Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 313 - Atakan \u00d6ztuncer", "Room 113 - Timothy Gr\u00fcnberg"]}, 
+        {"n": "Yasemin Ferhangil", "s": ["Room 223 - Corneliu Eftodi", "Room 308 - Can Oz", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 217 - Selma Erge\u00e7"]}, 
+        {"n": "Yebin Lee", "s": ["Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 308 - Can Oz"]}, 
+        {"n": "Yeeun Ko", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 308 - Can Oz"]}, 
+        {"n": "Zenfira \u0130badova", "s": ["Room 308 - Can Oz", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
+        {"n": "Zhenyu Feng", "s": ["Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral", "Room 117 - Eliseo Barcas", "Room 115 - Dr Saltuk Karayalcin"]}, 
+        {"n": "camila ennaboulssi", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 223 - Corneliu Eftodi", "Room 311 - Gaye Bumin"]}, 
+        {"n": "noah ilbak", "s": ["Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 101 - Sezen Sungur Saral", "Room 117 - Eliseo Barcas"]}, 
+        {"n": "rayan esfahani", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg", "Room 210 - ilkerk kocyigit"]}, 
+        {"n": "rena agan", "s": ["Room 304 - Jessica Carmikli", "Room 115 - Dr Saltuk Karayalcin", "Room 117 - Eliseo Barcas", "Room 101 - Sezen Sungur Saral"]}, 
+        {"n": "saffa eshon", "s": ["Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 210 - ilkerk kocyigit"]}
+    ];
+
+    const searchInput = document.getElementById('studentSearch');
+    const suggestionsBox = document.getElementById('suggestions');
+    const resultsDiv = document.getElementById('results');
+    const noResults = document.getElementById('noResults');
+    const displayName = document.getElementById('displayName');
+
+    function showStudent(student) {
+        displayName.textContent = student.n;
+        document.getElementById('s1').textContent = student.s[0] || 'Unassigned';
+        document.getElementById('s2').textContent = student.s[1] || 'Unassigned';
+        document.getElementById('s3').textContent = student.s[2] || 'Unassigned';
+        document.getElementById('s4').textContent = student.s[3] || 'Unassigned';
+        
+        resultsDiv.style.display = 'block';
+        noResults.style.display = 'none';
+        suggestionsBox.style.display = 'none';
+        searchInput.value = student.n;
+    }
+
+    searchInput.addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase().trim();
+        suggestionsBox.innerHTML = '';
+        
+        if (val.length < 1) {
+            resultsDiv.style.display = 'none';
+            noResults.style.display = 'none';
+            suggestionsBox.style.display = 'none';
+            return;
+        }
+
+        const filtered = data.filter(s => s.n.toLowerCase().includes(val)).slice(0, 8);
+
+        if (filtered.length > 0) {
+            filtered.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                div.textContent = s.n;
+                div.onclick = () => showStudent(s);
+                suggestionsBox.appendChild(div);
+            });
+            suggestionsBox.style.display = 'block';
+            noResults.style.display = 'none';
+        } else {
+            suggestionsBox.style.display = 'none';
+            if (val.length > 2) noResults.style.display = 'block';
+            resultsDiv.style.display = 'none';
+        }
+    });
+
+    // Close suggestions when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+            suggestionsBox.style.display = 'none';
+        }
+    });
+</script>
+
+</body>
+</html>
