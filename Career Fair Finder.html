@@ -1,385 +1,456 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Career Fair March 2026 | Student Locator</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #1e293b;
-            --accent: #2563eb;
-            --accent-soft: #dbeafe;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --border: #e2e8f0;
-            --text-secondary: #64748b;
-        }
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg);
-            color: var(--primary);
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-        .container {
-            width: 100%;
-            max-width: 500px;
-            background: var(--card);
-            padding: 2rem;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px -5px rgba(0,0,0,0.05);
-            margin-top: 20px;
-        }
-        header { text-align: center; margin-bottom: 2rem; }
-        h1 { margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.025em; color: var(--primary); }
-        .subtitle { color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.95rem; }
-        
-        .search-wrapper { position: relative; margin-bottom: 1.5rem; }
-        .search-box {
-            width: 100%;
-            padding: 16px 20px;
-            font-size: 16px;
-            border: 2px solid var(--border);
-            border-radius: 14px;
-            outline: none;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            box-sizing: border-box;
-            background: #fff;
-        }
-        .search-box:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Fair — Student Schedule Lookup</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        #results { display: none; margin-top: 1.5rem; animation: slideUp 0.3s ease-out; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  :root {
+    --bg: #0b0f1a;
+    --surface: #131929;
+    --card: #1a2236;
+    --border: #243050;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --gold: #f0b429;
+    --text: #e8edf8;
+    --muted: #6b7a99;
+    --s1: #4f8ef7;
+    --s2: #7c3aed;
+    --s3: #10b981;
+    --s4: #f59e0b;
+  }
 
-        .student-header {
-            background: var(--accent-soft);
-            color: var(--accent);
-            padding: 12px;
-            border-radius: 10px;
-            font-weight: 700;
-            text-align: center;
-            margin-bottom: 1.5rem;
-            font-size: 1.1rem;
-        }
+  html { font-size: 16px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
 
-        .session-grid { display: grid; gap: 12px; }
-        .session-item {
-            background: #fff;
-            padding: 16px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.2s;
-        }
-        .session-item:hover { border-color: var(--accent); }
-        
-        .session-num {
-            font-size: 0.75rem;
-            font-weight: 800;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 4px;
-        }
-        .location { font-weight: 700; font-size: 1.05rem; line-height: 1.4; color: var(--primary); }
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,247,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
 
-        .no-results {
-            display: none;
-            text-align: center;
-            color: #ef4444;
-            margin-top: 2rem;
-            font-weight: 600;
-            padding: 20px;
-            border-radius: 12px;
-            background: #fef2f2;
-        }
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
 
-        .suggestions {
-            position: absolute;
-            top: 105%;
-            left: 0;
-            right: 0;
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            max-height: 250px;
-            overflow-y: auto;
-            z-index: 100;
-            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-            display: none;
-        }
-        .suggestion-item {
-            padding: 12px 20px;
-            cursor: pointer;
-            font-size: 0.95rem;
-            border-bottom: 1px solid #f1f5f9;
-        }
-        .suggestion-item:last-child { border-bottom: none; }
-        .suggestion-item:hover { background: var(--bg); color: var(--accent); }
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 52px;
+  }
+  .header-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(79,142,247,0.12);
+    border: 1px solid rgba(79,142,247,0.25);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .header-eyebrow .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 88px);
+    letter-spacing: 0.03em;
+    line-height: 0.95;
+    background: linear-gradient(135deg, #fff 0%, #a0b4d6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .header h1 span {
+    display: block;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+    max-width: 420px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
 
-        .footer { margin-top: 2.5rem; text-align: center; font-size: 0.8rem; color: #94a3b8; font-weight: 500; }
-    </style>
+  /* SEARCH BOX */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  #searchInput {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px 18px 52px;
+    font-size: 17px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #searchInput::placeholder { color: var(--muted); }
+  #searchInput:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79,142,247,0.15);
+  }
+
+  /* SUGGESTIONS DROPDOWN */
+  #suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0; right: 0;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    z-index: 100;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  #suggestions:empty { display: none; }
+  .suggestion-item {
+    padding: 14px 20px;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.12s;
+    border-bottom: 1px solid var(--border);
+  }
+  .suggestion-item:last-child { border-bottom: none; }
+  .suggestion-item:hover, .suggestion-item.active {
+    background: rgba(79,142,247,0.1);
+    color: var(--accent);
+  }
+  .suggestion-item .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .suggestion-match { color: var(--accent); font-weight: 600; }
+
+  /* RESULT CARD */
+  #result {
+    margin-top: 32px;
+    animation: fadeUp 0.35s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .result-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: #fff;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .result-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: #fff;
+  }
+  .result-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .sessions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .session-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .session-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(79,142,247,0.4);
+  }
+  .session-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .session-card.s1::before { background: var(--s1); }
+  .session-card.s2::before { background: var(--s2); }
+  .session-card.s3::before { background: var(--s3); }
+  .session-card.s4::before { background: var(--s4); }
+
+  .session-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .s1 .session-label { color: var(--s1); }
+  .s2 .session-label { color: var(--s2); }
+  .s3 .session-label { color: var(--s3); }
+  .s4 .session-label { color: var(--s4); }
+
+  .room-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.04em;
+    color: #fff;
+    margin-bottom: 8px;
+    line-height: 1;
+  }
+  .room-tag {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .speaker-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .supervisor-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .supervisor-row svg { flex-shrink: 0; }
+
+  /* EMPTY / NO RESULT */
+  .no-result {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    color: var(--muted);
+    animation: fadeUp 0.3s ease;
+  }
+  .no-result .icon { font-size: 40px; margin-bottom: 12px; }
+  .no-result h3 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+
+  /* FOOTER NOTE */
+  .footer-note {
+    text-align: center;
+    margin-top: 60px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* SCROLLBAR */
+  #suggestions::-webkit-scrollbar { width: 6px; }
+  #suggestions::-webkit-scrollbar-track { background: transparent; }
+  #suggestions::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
 </head>
 <body>
+<div class="page-wrap">
 
-<div class="container">
-    <header>
-        <h1>Career Fair 2026</h1>
-        <p class="subtitle">Search your name to find your sessions</p>
-    </header>
-
-    <div class="search-wrapper">
-        <input type="text" id="studentSearch" class="search-box" placeholder="Start typing your name..." autocomplete="off">
-        <div id="suggestions" class="suggestions"></div>
+  <header class="header">
+    <div class="header-eyebrow">
+      <span class="dot"></span>
+      Career Fair 2025
     </div>
-    
-    <div id="noResults" class="no-results">
-        Could not find that student.<br>
-        <span style="font-size: 0.8rem; font-weight: 400; color: #7f1d1d; margin-top: 5px; display: block;">Check spelling or try searching first name only.</span>
-    </div>
+    <h1>Find Your<span>Schedule</span></h1>
+    <p>Search your name to see which rooms to visit and who you'll be meeting across all four sessions.</p>
+  </header>
 
-    <div id="results">
-        <div id="displayName" class="student-header"></div>
-        <div class="session-grid">
-            <div class="session-item">
-                <div class="session-num">Session 1</div>
-                <div id="s1" class="location"></div>
-            </div>
-            <div class="session-item">
-                <div class="session-num">Session 2</div>
-                <div id="s2" class="location"></div>
-            </div>
-            <div class="session-item">
-                <div class="session-num">Session 3</div>
-                <div id="s3" class="location"></div>
-            </div>
-            <div class="session-item">
-                <div class="session-num">Session 4</div>
-                <div id="s4" class="location"></div>
-            </div>
-        </div>
+  <div style="position:relative;">
+    <div class="search-wrap">
+      <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Type your name…" autocomplete="off" spellcheck="false"/>
     </div>
+    <div id="suggestions"></div>
+  </div>
 
-    <div class="footer">March 2026 Career Fair Attendance Portal</div>
+  <div id="result"></div>
+
+  <p class="footer-note">149 students · 18 rooms · 4 sessions</p>
 </div>
 
 <script>
-    // COMPLETE DATASET OF ALL 150 STUDENTS
-    const data = [
-        {"n": "Ada Ongor", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi"]}, 
-        {"n": "Adam Schoenauer", "s": ["Room 210 - ilkerk kocyigit", "Room 113 - Timothy Gr\u00fcnberg", "Room 313 - Atakan \u00d6ztuncer", "Room 313 - Atakan \u00d6ztuncer"]}, 
-        {"n": "Aditya Jindal", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 113 - Timothy Gr\u00fcnberg", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Ahmed Allateef", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 113 - Timothy Gr\u00fcnberg", "Room 115 - Dr Saltuk Karayalcin", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Aiden Baek", "s": ["Room 109 - Hasan Kaan Biricik", "Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Ailana Mostert Denmon", "s": ["Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 308 - Can Oz"]}, 
-        {"n": "Alan Funloer", "s": ["Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas", "Room 223 - Corneliu Eftodi", "Room 311 - Gaye Bumin"]}, 
-        {"n": "Alex Midmer", "s": ["Room 109 - Hasan Kaan Biricik", "Room 115 - Dr Saltuk Karayalcin", "Room 114 - Oussama Najjar", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Alissa Shahzad", "s": ["Room 305 - Mayada El Sabah", "Room 217 - Selma Erge\u00e7", "Room 308 - Can Oz", "Room 214 - Todd Ashley"]}, 
-        {"n": "Alize Voyles", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", null]}, 
-        {"n": "Almira Tarakci", "s": ["Room 305 - Mayada El Sabah", "Room 304 - Jessica Carmikli", "Room 116 - Cengizhan Yilmaz", "Room 308 - Can Oz"]}, 
-        {"n": "Amelia Dascalescu", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz", null]}, 
-        {"n": "Amir Darwish", "s": ["Room 304 - Jessica Carmikli", "Room 109 - Hasan Kaan Biricik", "Room 117 - Eliseo Barcas", "Room 114 - Oussama Najjar"]}, 
-        {"n": "Amira Najjar", "s": ["Room 223 - Corneliu Eftodi", "Room 115 - Dr Saltuk Karayalcin", "Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Amitis sadid", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Anatolya Aklan", "s": ["Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 214 - Todd Ashley", "Room 114 - Oussama Najjar"]}, 
-        {"n": "Anisa Turkyilmaz", "s": ["Room 117 - Eliseo Barcas", "Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Anita Dulamea", "s": ["Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Anvi Gupta", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz"]}, 
-        {"n": "Arel Ozdemir", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg"]}, 
-        {"n": "Arian Ozturk", "s": ["Room 210 - ilkerk kocyigit", "Room 113 - Timothy Gr\u00fcnberg", "Room 115 - Dr Saltuk Karayalcin", "Room 313 - Atakan \u00d6ztuncer"]}, 
-        {"n": "Arsalan Hassen", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Ates koca", "s": ["Room 117 - Eliseo Barcas", "Room 114 - Oussama Najjar", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7"]}, 
-        {"n": "Avesta Harman", "s": ["Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 304 - Jessica Carmikli", null]}, 
-        {"n": "Ayin Shin", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Baktash Ghourwal", "s": ["Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi"]}, 
-        {"n": "Basak G\u00fcnd\u00fcz", "s": ["Room 116 - Cengizhan Yilmaz", "Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer", "Room 214 - Todd Ashley"]}, 
-        {"n": "Bastian Kienhuis", "s": ["Room 210 - ilkerk kocyigit", "Room 315 - Hafsa Zuberi", "Room 113 - Timothy Gr\u00fcnberg", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Belen Nasit", "s": ["Room 210 - ilkerk kocyigit", "Room 109 - Hasan Kaan Biricik", "Room 315 - Hafsa Zuberi", "Room 113 - Timothy Gr\u00fcnberg"]}, 
-        {"n": "Canbi Yi", "s": ["Room 109 - Hasan Kaan Biricik", "Room 210 - ilkerk kocyigit", "Room 113 - Timothy Gr\u00fcnberg", "Room 315 - Hafsa Zuberi"]}, 
-        {"n": "Chaeeun Seung", "s": ["Room 116 - Cengizhan Yilmaz", "Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah", "Room 113 - Timothy Gr\u00fcnberg"]}, 
-        {"n": "Chanhee Kim", "s": ["Room 114 - Oussama Najjar", "Room 304 - Jessica Carmikli", "Room 115 - Dr Saltuk Karayalcin", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Daeun Lee", "s": ["Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 117 - Eliseo Barcas", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Deniz Tanik", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg"]}, 
-        {"n": "Deniza Taalaibek", "s": ["Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 308 - Can Oz", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Devansh Dey", "s": ["Room 101 - Sezen Sungur Saral", "Room 114 - Oussama Najjar", "Room 109 - Hasan Kaan Biricik", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Dimah Natiq", "s": ["Room 305 - Mayada El Sabah", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 109 - Hasan Kaan Biricik", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Ediz Mert", "s": ["Room 109 - Hasan Kaan Biricik", "Room 210 - ilkerk kocyigit", "Room 214 - Todd Ashley", "Room 308 - Can Oz"]}, 
-        {"n": "Efe Sahin", "s": ["Room 114 - Oussama Najjar", "Room 311 - Gaye Bumin", "Room 308 - Can Oz", "Room 217 - Selma Erge\u00e7"]}, 
-        {"n": "Ela Kavukcu", "s": ["Room 305 - Mayada El Sabah", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 109 - Hasan Kaan Biricik", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Elen Shkodra", "s": ["Room 117 - Eliseo Barcas", "Room 114 - Oussama Najjar", "Room 115 - Dr Saltuk Karayalcin", "Room 101 - Sezen Sungur Saral"]}, 
-        {"n": "Elida Sahin", "s": ["Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 308 - Can Oz"]}, 
-        {"n": "Elif Aksoy", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Emmanuel Bekdas", "s": ["Room 315 - Hafsa Zuberi", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Erin Akcura", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 311 - Gaye Bumin", "Room 101 - Sezen Sungur Saral", "Room 214 - Todd Ashley"]}, 
-        {"n": "Farah Ferhangil", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 116 - Cengizhan Yilmaz", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 311 - Gaye Bumin"]}, 
-        {"n": "Fatih Riansyah", "s": ["Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Felecia Roles", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 214 - Todd Ashley", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Gandom Biria", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 109 - Hasan Kaan Biricik", "Room 101 - Sezen Sungur Saral", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Garrison O'Connor", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Geonha Park", "s": ["Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas", "Room 101 - Sezen Sungur Saral", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Haeju Yang", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah", "Room 116 - Cengizhan Yilmaz", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Haemin Yang", "s": ["Room 116 - Cengizhan Yilmaz", "Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
-        {"n": "Hamza Ahmad", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg"]}, 
-        {"n": "Hira Korkut", "s": ["Room 305 - Mayada El Sabah", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi"]}, 
-        {"n": "Hisham Saeb", "s": ["Room 117 - Eliseo Barcas", "Room 109 - Hasan Kaan Biricik", "Room 114 - Oussama Najjar", "Room 101 - Sezen Sungur Saral"]}, 
-        {"n": "Hyeseong Lee", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 210 - ilkerk kocyigit", "Room 315 - Hafsa Zuberi", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Hyoeun Jun", "s": ["Room 117 - Eliseo Barcas", "Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Hyoseo Park", "s": ["Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
-        {"n": "Iman Lekic", "s": ["Room 210 - ilkerk kocyigit", "Room 109 - Hasan Kaan Biricik", "Room 305 - Mayada El Sabah", "Room 214 - Todd Ashley"]}, 
-        {"n": "Inseo Yoon", "s": ["Room 308 - Can Oz", "Room 223 - Corneliu Eftodi", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 311 - Gaye Bumin"]}, 
-        {"n": "Jabu jiang", "s": ["Room 116 - Cengizhan Yilmaz", "Room 313 - Atakan \u00d6ztuncer", "Room 304 - Jessica Carmikli", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Jeonghyun Lee", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 210 - ilkerk kocyigit", "Room 313 - Atakan \u00d6ztuncer", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Jihoon Lee", "s": ["Room 210 - ilkerk kocyigit", "Room 109 - Hasan Kaan Biricik", "Room 113 - Timothy Gr\u00fcnberg", "Room 313 - Atakan \u00d6ztuncer"]}, 
-        {"n": "Jiwon Lee", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 308 - Can Oz", "Room 313 - Atakan \u00d6ztuncer"]}, 
-        {"n": "Joongwan Choi", "s": ["Room 304 - Jessica Carmikli", "Room 308 - Can Oz", "Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Joongyun Choi", "s": ["Room 116 - Cengizhan Yilmaz", "Room 304 - Jessica Carmikli", "Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer"]}, 
-        {"n": "Julia Garzia", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 117 - Eliseo Barcas", "Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral"]}, 
-        {"n": "Junhyuk shim", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah", "Room 116 - Cengizhan Yilmaz", "Room 308 - Can Oz"]}, 
-        {"n": "Kayra Artam", "s": ["Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Kayra Ersoy", "s": ["Room 315 - Hafsa Zuberi", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Kenan Pasa", "s": ["Room 109 - Hasan Kaan Biricik", "Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 315 - Hafsa Zuberi"]}, 
-        {"n": "Laith Najjar", "s": ["Room 308 - Can Oz", "Room 311 - Gaye Bumin", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 217 - Selma Erge\u00e7"]}, 
-        {"n": "Lara Albayrak", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 115 - Dr Saltuk Karayalcin", "Room 117 - Eliseo Barcas", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Lars Dullaert", "s": ["Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 308 - Can Oz", "Room 101 - Sezen Sungur Saral"]}, 
-        {"n": "Leah Helmers", "s": ["Room 305 - Mayada El Sabah", "Room 113 - Timothy Gr\u00fcnberg", "Room 115 - Dr Saltuk Karayalcin", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Leyla Ferhangil", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 114 - Oussama Najjar", "Room 304 - Jessica Carmikli", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Lila Bag", "s": ["Room 210 - ilkerk kocyigit", "Room 313 - Atakan \u00d6ztuncer", "Room 113 - Timothy Gr\u00fcnberg", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Liam Munce", "s": ["Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer", "Room 304 - Jessica Carmikli", "Room 116 - Cengizhan Yilmaz"]}, 
-        {"n": "Luca Mostert", "s": ["Room 308 - Can Oz", "Room 116 - Cengizhan Yilmaz", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 223 - Corneliu Eftodi"]}, 
-        {"n": "Lucas Cochon Kalyoncuoglu", "s": ["Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas", "Room 311 - Gaye Bumin", "Room 315 - Hafsa Zuberi"]}, 
-        {"n": "Marina Alamdari", "s": ["Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Martin Davalos Cortez", "s": ["Room 308 - Can Oz", "Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Maya Mastorakis", "s": ["Room 101 - Sezen Sungur Saral", "Room 117 - Eliseo Barcas", "Room 109 - Hasan Kaan Biricik", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Maryam Salifova", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 308 - Can Oz", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 217 - Selma Erge\u00e7"]}, 
-        {"n": "Max gottardo", "s": ["Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Mayada El Sabah", "s": [null, null, null, null]}, 
-        {"n": "Mehmet Kaan Biricik", "s": ["Room 223 - Corneliu Eftodi", "Room 308 - Can Oz", "Room 311 - Gaye Bumin", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
-        {"n": "Melisa Bag", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Milo CollinsDowns", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 109 - Hasan Kaan Biricik", "Room 210 - ilkerk kocyigit", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Minjae Jang", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Minkyum Seung", "s": ["Room 210 - ilkerk kocyigit", "Room 109 - Hasan Kaan Biricik", "Room 113 - Timothy Gr\u00fcnberg", "Room 315 - Hafsa Zuberi"]}, 
-        {"n": "Minseo Kang", "s": ["Room 305 - Mayada El Sabah", "Room 113 - Timothy Gr\u00fcnberg", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Mira Goker", "s": ["Room 117 - Eliseo Barcas", "Room 116 - Cengizhan Yilmaz", "Room 114 - Oussama Najjar", "Room 217 - Selma Erge\u00e7"]}, 
-        {"n": "Mustafo gaibillaev", "s": ["Room 223 - Corneliu Eftodi", "Room 101 - Sezen Sungur Saral", "Room 115 - Dr Saltuk Karayalcin", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Muzamel Noori", "s": ["Room 117 - Eliseo Barcas", "Room 304 - Jessica Carmikli", "Room 115 - Dr Saltuk Karayalcin", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Natalie Ochieng", "s": ["Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral"]}, 
-        {"n": "Nazli Oren", "s": ["Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 109 - Hasan Kaan Biricik", "Room 114 - Oussama Najjar"]}, 
-        {"n": "Neila Ibrahimov", "s": ["Room 101 - Sezen Sungur Saral", "Room 115 - Dr Saltuk Karayalcin", "Room 109 - Hasan Kaan Biricik", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Nesimi Uraz Fatinoglu", "s": ["Room 101 - Sezen Sungur Saral", "Room 304 - Jessica Carmikli", "Room 117 - Eliseo Barcas", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Nisa Yuksel", "s": ["Room 305 - Mayada El Sabah", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 223 - Corneliu Eftodi", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Nour chebli", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 117 - Eliseo Barcas", "Room 109 - Hasan Kaan Biricik", "Room 114 - Oussama Najjar"]}, 
-        {"n": "Oguzhan Meredov", "s": ["Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 214 - Todd Ashley", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Olga Stefanska", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz"]}, 
-        {"n": "Omar Darwish", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 117 - Eliseo Barcas", "Room 304 - Jessica Carmikli", "Room 114 - Oussama Najjar"]}, 
-        {"n": "Omar Mohamad Chebli", "s": ["Room 308 - Can Oz", "Room 116 - Cengizhan Yilmaz", "Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi"]}, 
-        {"n": "Omar Mahamud", "s": ["Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 313 - Atakan \u00d6ztuncer", "Room 113 - Timothy Gr\u00fcnberg"]}, 
-        {"n": "Ozgur Ozel", "s": ["Room 217 - Selma Erge\u00e7", "Room 308 - Can Oz", "Room 214 - Todd Ashley", null]}, 
-        {"n": "Paloma Barcas", "s": ["Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Pietro Ennaboulssi", "s": ["Room 305 - Mayada El Sabah", "Room 116 - Cengizhan Yilmaz", "Room 313 - Atakan \u00d6ztuncer", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Radin Azimi", "s": ["Room 304 - Jessica Carmikli", "Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Rana Basim Sabri", "s": ["Room 223 - Corneliu Eftodi", "Room 311 - Gaye Bumin", "Room 114 - Oussama Najjar", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
-        {"n": "Rashaad Muftie", "s": ["Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 223 - Corneliu Eftodi"]}, 
-        {"n": "Rebecca Tripaldella", "s": ["Room 305 - Mayada El Sabah", "Room 304 - Jessica Carmikli", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz"]}, 
-        {"n": "Rosha Karamzadeh", "s": ["Room 308 - Can Oz", "Room 313 - Atakan \u00d6ztuncer", "Room 116 - Cengizhan Yilmaz", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Ruiqi Ding", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 114 - Oussama Najjar", "Room 117 - Eliseo Barcas", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Runa Sugano", "s": ["Room 305 - Mayada El Sabah", "Room 223 - Corneliu Eftodi", "Room 311 - Gaye Bumin", "Room 101 - Sezen Sungur Saral"]}, 
-        {"n": "Sarp Bulut", "s": ["Room 101 - Sezen Sungur Saral", "Room 115 - Dr Saltuk Karayalcin", "Room 109 - Hasan Kaan Biricik", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Selim Abayev", "s": ["Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral", "Room 109 - Hasan Kaan Biricik", "Room 114 - Oussama Najjar"]}, 
-        {"n": "Selim G\u00f6nen\u00e7er", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 210 - ilkerk kocyigit", "Room 113 - Timothy Gr\u00fcnberg"]}, 
-        {"n": "Semin Lee", "s": ["Room 101 - Sezen Sungur Saral", "Room 114 - Oussama Najjar", "Room 109 - Hasan Kaan Biricik", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Seoyeon Kang", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 210 - ilkerk kocyigit", "Room 109 - Hasan Kaan Biricik"]}, 
-        {"n": "Serhan Hyuner", "s": ["Room 109 - Hasan Kaan Biricik", "Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg"]}, 
-        {"n": "Shahzain Qureshi", "s": ["Room 114 - Oussama Najjar", "Room 109 - Hasan Kaan Biricik", "Room 304 - Jessica Carmikli", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "Shreshtha Roy", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 116 - Cengizhan Yilmaz", "Room 308 - Can Oz", "Room 311 - Gaye Bumin"]}, 
-        {"n": "Sinan Eksioglu", "s": ["Room 116 - Cengizhan Yilmaz", "Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
-        {"n": "Sohoo Park", "s": ["Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg", "Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Soyeon park", "s": ["Room 311 - Gaye Bumin", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 223 - Corneliu Eftodi", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Stella Grunberg", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 109 - Hasan Kaan Biricik", "Room 315 - Hafsa Zuberi", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Sullivan Kidwell", "s": ["Room 109 - Hasan Kaan Biricik", "Room 308 - Can Oz", "Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi"]}, 
-        {"n": "Tara Atanaskovic", "s": ["Room 304 - Jessica Carmikli", "Room 116 - Cengizhan Yilmaz", "Room 313 - Atakan \u00d6ztuncer", "Room 305 - Mayada El Sabah"]}, 
-        {"n": "Tara Gasser", "s": ["Room 101 - Sezen Sungur Saral", "Room 109 - Hasan Kaan Biricik", "Room 114 - Oussama Najjar", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Tarik Jahoski", "s": ["Room 114 - Oussama Najjar", "Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Taylor Temole-Ezaley", "s": ["Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 117 - Eliseo Barcas", "Room 304 - Jessica Carmikli"]}, 
-        {"n": "Toprak Ko\u00e7yi\u011fit", "s": ["Room 210 - ilkerk kocyigit", "Room 113 - Timothy Gr\u00fcnberg", "Room 313 - Atakan \u00d6ztuncer", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "Unai Reneses Iriarte", "s": ["Room 223 - Corneliu Eftodi", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 308 - Can Oz"]}, 
-        {"n": "Viktor Atanaskovic", "s": ["Room 304 - Jessica Carmikli", "Room 308 - Can Oz", "Room 305 - Mayada El Sabah", "Room 116 - Cengizhan Yilmaz"]}, 
-        {"n": "Xinyue Qiu", "s": ["Room 113 - Timothy Gr\u00fcnberg", "Room 115 - Dr Saltuk Karayalcin", "Room 313 - Atakan \u00d6ztuncer", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "Yaseen Elgebely", "s": ["Room 210 - ilkerk kocyigit", "Room 115 - Dr Saltuk Karayalcin", "Room 313 - Atakan \u00d6ztuncer", "Room 113 - Timothy Gr\u00fcnberg"]}, 
-        {"n": "Yasemin Ferhangil", "s": ["Room 223 - Corneliu Eftodi", "Room 308 - Can Oz", "Room 111 - Dr. Sevim Ozge Ozdemir", "Room 217 - Selma Erge\u00e7"]}, 
-        {"n": "Yebin Lee", "s": ["Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 217 - Selma Erge\u00e7", "Room 308 - Can Oz"]}, 
-        {"n": "Yeeun Ko", "s": ["Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 315 - Hafsa Zuberi", "Room 308 - Can Oz"]}, 
-        {"n": "Zenfira \u0130badova", "s": ["Room 308 - Can Oz", "Room 214 - Todd Ashley", "Room 217 - Selma Erge\u00e7", "Room 111 - Dr. Sevim Ozge Ozdemir"]}, 
-        {"n": "Zhenyu Feng", "s": ["Room 304 - Jessica Carmikli", "Room 101 - Sezen Sungur Saral", "Room 117 - Eliseo Barcas", "Room 115 - Dr Saltuk Karayalcin"]}, 
-        {"n": "camila ennaboulssi", "s": ["Room 111 - Dr. Sevim Ozge Ozdemir", "Room 305 - Mayada El Sabah", "Room 223 - Corneliu Eftodi", "Room 311 - Gaye Bumin"]}, 
-        {"n": "noah ilbak", "s": ["Room 311 - Gaye Bumin", "Room 223 - Corneliu Eftodi", "Room 101 - Sezen Sungur Saral", "Room 117 - Eliseo Barcas"]}, 
-        {"n": "rayan esfahani", "s": ["Room 313 - Atakan \u00d6ztuncer", "Room 115 - Dr Saltuk Karayalcin", "Room 113 - Timothy Gr\u00fcnberg", "Room 210 - ilkerk kocyigit"]}, 
-        {"n": "rena agan", "s": ["Room 304 - Jessica Carmikli", "Room 115 - Dr Saltuk Karayalcin", "Room 117 - Eliseo Barcas", "Room 101 - Sezen Sungur Saral"]}, 
-        {"n": "saffa eshon", "s": ["Room 217 - Selma Erge\u00e7", "Room 214 - Todd Ashley", "Room 315 - Hafsa Zuberi", "Room 210 - ilkerk kocyigit"]}
-    ];
+const DATA = {"Chanbi Yi": [{"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 1", "supervisor": "Niufer Erzaim"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 2", "supervisor": "Alisha Muir"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 3", "supervisor": "Amanda Galvao"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 4", "supervisor": "Millicent Karimi"}], "Serhan Hyuner": [{"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 1", "supervisor": "Niufer Erzaim"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 2", "supervisor": "Alisha Muir"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 4", "supervisor": "Amanda Galvao"}], "Alex Midmer": [{"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 1", "supervisor": "Niufer Erzaim"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 2", "supervisor": "Chelsea Polanco"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 3", "supervisor": "Mercedes Vera"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Ediz Mert": [{"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 1", "supervisor": "Niufer Erzaim"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 2", "supervisor": "Alisha Muir"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "221", "speaker": "Can Oz", "session": "Session 4", "supervisor": "Cameron Munce"}], "Aiden Baek": [{"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 1", "supervisor": "Niufer Erzaim"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 2", "supervisor": "Lucia Marmolejo"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Sullivan Kidwell": [{"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 1", "supervisor": "Niufer Erzaim"}, {"room": "221", "speaker": "Can Oz", "session": "Session 2", "supervisor": "Quincy More"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 3", "supervisor": "Clayton Dowty"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 4", "supervisor": "Oscar Dass"}], "Kenan Pasa": [{"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 1", "supervisor": "Niufer Erzaim"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 2", "supervisor": "Omer Kipmen"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 3", "supervisor": "Oscar Dass"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 4", "supervisor": "Millicent Karimi"}], "Shahzain Qureshi": [{"room": "114", "speaker": "Oussama Najjar", "session": "Session 1", "supervisor": "Maqbool Ahmed"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Tara Gasser": [{"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 1", "supervisor": "Lucia Marmolejo"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 3", "supervisor": "Mercedes Vera"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Iman Lekic": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 3", "supervisor": "Eda Saka"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 4", "supervisor": "Christopher O'connor"}], "Milo CollinsDowns": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 3", "supervisor": "Alisha Muir"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Stella Grunberg": [{"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 1", "supervisor": "Tracey Zimmerman"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Gandom Biria": [{"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 1", "supervisor": "Chelsea Polanco"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 3", "supervisor": "SK Saidul Rahman"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Belen Nasit": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 4", "supervisor": "Amanda Galvao"}], "Amir Darwish": [{"room": "304", "speaker": "Jessica Carmikli", "session": "Session 1", "supervisor": "Rebecca Battistoni"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 3", "supervisor": "Madja Mahdik"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 4", "supervisor": "Mercedes Vera"}], "Jihoon Lee": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 3", "supervisor": "Amanda Galvao"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 4", "supervisor": "Brenda St. George"}], "Minkyum Seung": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 3", "supervisor": "Amanda Galvao"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 4", "supervisor": "Millicent Karimi"}], "Hisham Saeb": [{"room": "117", "speaker": "Eliseo Barcas", "session": "Session 1", "supervisor": "Alexis Brady"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 3", "supervisor": "Mercedes Vera"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 4", "supervisor": "SK Saidul Rahman"}], "rena agan": [{"room": "304", "speaker": "Jessica Carmikli", "session": "Session 1", "supervisor": "Rebecca Battistoni"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 2", "supervisor": "Niufer Erzaim"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 3", "supervisor": "Madja Mahdik"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 4", "supervisor": "SK Saidul Rahman"}], "Selim Abayev": [{"room": "304", "speaker": "Jessica Carmikli", "session": "Session 1", "supervisor": "Rebecca Battistoni"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 2", "supervisor": "Lucia Marmolejo"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 3", "supervisor": "Cameron Poole Smith"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 4", "supervisor": "Mercedes Vera"}], "Neila Ibrahimov": [{"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 1", "supervisor": "Lucia Marmolejo"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 2", "supervisor": "Chelsea Polanco"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 3", "supervisor": "Cameron Poole Smith"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Maya Mastorakis": [{"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 1", "supervisor": "Lucia Marmolejo"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 2", "supervisor": "Alexis Brady"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 3", "supervisor": "Cameron Poole Smith"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Dimah Natiq": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 2", "supervisor": "Alex Polanco"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 3", "supervisor": "Cameron Poole Smith"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Devansh Dey": [{"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 1", "supervisor": "Lucia Marmolejo"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 2", "supervisor": "Maqbool Ahmed"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 3", "supervisor": "Cameron Poole Smith"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Nazli Oren": [{"room": "311", "speaker": "Gaye Bumin", "session": "Session 1", "supervisor": "Omer Kipmen"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 2", "supervisor": "Oscar Dass"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 3", "supervisor": "Cameron Poole Smith"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 4", "supervisor": "Mercedes Vera"}], "Sarp Bulut": [{"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 1", "supervisor": "Lucia Marmolejo"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 2", "supervisor": "Chelsea Polanco"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 3", "supervisor": "Cameron Poole Smith"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Nour chebli": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 2", "supervisor": "Alexis Brady"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 3", "supervisor": "Cameron Poole Smith"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 4", "supervisor": "Mercedes Vera"}], "Ela Kavukcu": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 2", "supervisor": "Alex Polanco"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 3", "supervisor": "Cameron Poole Smith"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Semin Lee": [{"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 1", "supervisor": "Lucia Marmolejo"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 2", "supervisor": "Maqbool Ahmed"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 3", "supervisor": "Cameron Poole Smith"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "Amitis Sadid": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 2", "supervisor": "Rebecca Battistoni"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 3", "supervisor": "SK Saidul Rahman"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Anisa Turkyilmaz": [{"room": "117", "speaker": "Eliseo Barcas", "session": "Session 1", "supervisor": "Alexis Brady"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 2", "supervisor": "Lucia Marmolejo"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Hyoeun Jun": [{"room": "117", "speaker": "Eliseo Barcas", "session": "Session 1", "supervisor": "Alexis Brady"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 2", "supervisor": "Lucia Marmolejo"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Radin Azimi": [{"room": "304", "speaker": "Jessica Carmikli", "session": "Session 1", "supervisor": "Rebecca Battistoni"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 2", "supervisor": "Maqbool Ahmed"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 3", "supervisor": "Madja Mahdik"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Hyeseong Lee": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 2", "supervisor": "Alisha Muir"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Chanhee Kim": [{"room": "114", "speaker": "Oussama Najjar", "session": "Session 1", "supervisor": "Maqbool Ahmed"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 2", "supervisor": "Rebecca Battistoni"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Muzamel Noori": [{"room": "117", "speaker": "Eliseo Barcas", "session": "Session 1", "supervisor": "Alexis Brady"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 2", "supervisor": "Rebecca Battistoni"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Lara Albayrak": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 2", "supervisor": "Chelsea Polanco"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 3", "supervisor": "Madja Mahdik"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Bastian Kienhuis": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 2", "supervisor": "Milena Strakhova"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 3", "supervisor": "Amanda Galvao"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Nisa Yuksel": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 2", "supervisor": "Alex Polanco"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 3", "supervisor": "Oscar Dass"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Geonha Park": [{"room": "114", "speaker": "Oussama Najjar", "session": "Session 1", "supervisor": "Maqbool Ahmed"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 2", "supervisor": "Alexis Brady"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 3", "supervisor": "SK Saidul Rahman"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Seoyeon Kang": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 2", "supervisor": "Mark Roles"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 3", "supervisor": "Alisha Muir"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Ozgur Ozel": [{"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 1", "supervisor": "Eve Fresnel"}, {"room": "221", "speaker": "Can Oz", "session": "Session 2", "supervisor": "Quincy More"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Alize Voyles": [{"room": "214", "speaker": "Todd Ashley", "session": "Session 1", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "109", "speaker": "Hasan Kaan Biricik", "session": "Session 4", "supervisor": "Cameron Poole Smith"}], "Nesimi Uraz Fatinoglu": [{"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 1", "supervisor": "Lucia Marmolejo"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 2", "supervisor": "Rebecca Battistoni"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 3", "supervisor": "Madja Mahdik"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "Daeun Lee": [{"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 1", "supervisor": "Lucia Marmolejo"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 2", "supervisor": "Rebecca Battistoni"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 3", "supervisor": "Madja Mahdik"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "Melisa Bag": [{"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 1", "supervisor": "Chelsea Polanco"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 2", "supervisor": "Lucia Marmolejo"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Mustafo gaibillaev": [{"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 1", "supervisor": "Oscar Dass"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 2", "supervisor": "Lucia Marmolejo"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Zhenyu Feng": [{"room": "304", "speaker": "Jessica Carmikli", "session": "Session 1", "supervisor": "Rebecca Battistoni"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 2", "supervisor": "Lucia Marmolejo"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 3", "supervisor": "Madja Mahdik"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "Tarik Jahoski": [{"room": "114", "speaker": "Oussama Najjar", "session": "Session 1", "supervisor": "Maqbool Ahmed"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 2", "supervisor": "Rebecca Battistoni"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 3", "supervisor": "SK Saidul Rahman"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "noah ilbak": [{"room": "311", "speaker": "Gaye Bumin", "session": "Session 1", "supervisor": "Omer Kipmen"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 2", "supervisor": "Oscar Dass"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 3", "supervisor": "SK Saidul Rahman"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Erin Akcura": [{"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 1", "supervisor": "Tracey Zimmerman"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 2", "supervisor": "Omer Kipmen"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 3", "supervisor": "SK Saidul Rahman"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 4", "supervisor": "Christopher O'connor"}], "Elen Shkodra": [{"room": "117", "speaker": "Eliseo Barcas", "session": "Session 1", "supervisor": "Alexis Brady"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 2", "supervisor": "Maqbool Ahmed"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 4", "supervisor": "SK Saidul Rahman"}], "Natalie Ochieng": [{"room": "311", "speaker": "Gaye Bumin", "session": "Session 1", "supervisor": "Omer Kipmen"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 2", "supervisor": "Oscar Dass"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 4", "supervisor": "SK Saidul Rahman"}], "Lars Dullaert": [{"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 1", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 2", "supervisor": "Jacob Barsness"}, {"room": "221", "speaker": "Can Oz", "session": "Session 3", "supervisor": "Cameron Munce"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 4", "supervisor": "SK Saidul Rahman"}], "Julia Garzia": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 2", "supervisor": "Alexis Brady"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 4", "supervisor": "SK Saidul Rahman"}], "Runa Sugano": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 2", "supervisor": "Oscar Dass"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 3", "supervisor": "Clayton Dowty"}, {"room": "101", "speaker": "Sezen Sungur Saral", "session": "Session 4", "supervisor": "SK Saidul Rahman"}], "Ates koca": [{"room": "117", "speaker": "Eliseo Barcas", "session": "Session 1", "supervisor": "Alexis Brady"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 2", "supervisor": "Maqbool Ahmed"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 4", "supervisor": "Eve Fresnel"}], "Mira Goker": [{"room": "117", "speaker": "Eliseo Barcas", "session": "Session 1", "supervisor": "Alexis Brady"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 2", "supervisor": "Cengizhan Yilmaz"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 3", "supervisor": "Mercedes Vera"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 4", "supervisor": "Eve Fresnel"}], "Alan Funloer": [{"room": "114", "speaker": "Oussama Najjar", "session": "Session 1", "supervisor": "Maqbool Ahmed"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 2", "supervisor": "Alexis Brady"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 3", "supervisor": "Oscar Dass"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 4", "supervisor": "Clayton Dowty"}], "Omar Darwish": [{"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 1", "supervisor": "Chelsea Polanco"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 2", "supervisor": "Alexis Brady"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 4", "supervisor": "Mercedes Vera"}], "Lucas Cochon Kalyoncuoglu": [{"room": "114", "speaker": "Oussama Najjar", "session": "Session 1", "supervisor": "Maqbool Ahmed"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 2", "supervisor": "Alexis Brady"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 3", "supervisor": "Clayton Dowty"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 4", "supervisor": "Millicent Karimi"}], "Taylor Temole-Ezaley": [{"room": "311", "speaker": "Gaye Bumin", "session": "Session 1", "supervisor": "Omer Kipmen"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 2", "supervisor": "Oscar Dass"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 3", "supervisor": "Madja Mahdik"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Ruiqi Ding": [{"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 1", "supervisor": "Chelsea Polanco"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 2", "supervisor": "Maqbool Ahmed"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 3", "supervisor": "Madja Mahdik"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Luca Mostert": [{"room": "221", "speaker": "Can Oz", "session": "Session 1", "supervisor": "Quincy More"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 2", "supervisor": "Cengizhan Yilmaz"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 3", "supervisor": "Madja Mahdik"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 4", "supervisor": "Oscar Dass"}], "Amira Najjar": [{"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 1", "supervisor": "Oscar Dass"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 2", "supervisor": "Chelsea Polanco"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 3", "supervisor": "Mercedes Vera"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Elif Aksoy": [{"room": "214", "speaker": "Todd Ashley", "session": "Session 1", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Oguzhan Meredov": [{"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 1", "supervisor": "Eve Fresnel"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 2", "supervisor": "Milena Strakhova"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Kayra Ersoy": [{"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 1", "supervisor": "Milena Strakhova"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 2", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 3", "supervisor": "Eve Fresnel"}, {"room": "117", "speaker": "Eliseo Barcas", "session": "Session 4", "supervisor": "Madja Mahdik"}], "Anvi Gupta": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 2", "supervisor": "Mark Roles"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 4", "supervisor": "Cengizhan Yilmaz"}], "Jeonghyun Lee": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 2", "supervisor": "Alisha Muir"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "Leyla Ferhangil": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 2", "supervisor": "Maqbool Ahmed"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "Minjae Jang": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 2", "supervisor": "Jurie Hwang"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 3", "supervisor": "Cengizhan Yilmaz"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Olga Stefanska": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 2", "supervisor": "Mark Roles"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 4", "supervisor": "Cengizhan Yilmaz"}], "camila ennaboulssi": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 2", "supervisor": "Mark Roles"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 3", "supervisor": "Oscar Dass"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 4", "supervisor": "Clayton Dowty"}], "Ada Ongor": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 2", "supervisor": "Mark Roles"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 3", "supervisor": "Clayton Dowty"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 4", "supervisor": "Oscar Dass"}], "Felecia Roles": [{"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 1", "supervisor": "Alex Polanco"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 2", "supervisor": "Mark Roles"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Selim G\u00f6nen\u00e7er": [{"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 1", "supervisor": "Chelsea Polanco"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 2", "supervisor": "Alex Polanco"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 3", "supervisor": "Alisha Muir"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 4", "supervisor": "Amanda Galvao"}], "Amelia Dascalescu": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 2", "supervisor": "Alex Polanco"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 4", "supervisor": "Cengizhan Yilmaz"}], "Soyeon park": [{"room": "311", "speaker": "Gaye Bumin", "session": "Session 1", "supervisor": "Omer Kipmen"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 2", "supervisor": "Alex Polanco"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 3", "supervisor": "Oscar Dass"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Ayin Shin": [{"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 1", "supervisor": "Tracey Zimmerman"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 2", "supervisor": "Alex Polanco"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Inseo Yoon": [{"room": "221", "speaker": "Can Oz", "session": "Session 1", "supervisor": "Quincy More"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 2", "supervisor": "Oscar Dass"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 3", "supervisor": "Raymond Bailer"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 4", "supervisor": "Clayton Dowty"}], "Laith Najjar": [{"room": "221", "speaker": "Can Oz", "session": "Session 1", "supervisor": "Quincy More"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 2", "supervisor": "Omer Kipmen"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 3", "supervisor": "Raymond Bailer"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 4", "supervisor": "Eve Fresnel"}], "Maryam Salifova": [{"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 1", "supervisor": "Tracey Zimmerman"}, {"room": "221", "speaker": "Can Oz", "session": "Session 2", "supervisor": "Quincy More"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 3", "supervisor": "Raymond Bailer"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 4", "supervisor": "Eve Fresnel"}], "Yasemin Ferhangil": [{"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 1", "supervisor": "Oscar Dass"}, {"room": "221", "speaker": "Can Oz", "session": "Session 2", "supervisor": "Quincy More"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 3", "supervisor": "Raymond Bailer"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 4", "supervisor": "Eve Fresnel"}], "Farah Ferhangil": [{"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 1", "supervisor": "Tracey Zimmerman"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 2", "supervisor": "Cengizhan Yilmaz"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 3", "supervisor": "Raymond Bailer"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 4", "supervisor": "Clayton Dowty"}], "Haemin Yang": [{"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 1", "supervisor": "Cengizhan Yilmaz"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 2", "supervisor": "Jurie Hwang"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 3", "supervisor": "Eda Saka"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 4", "supervisor": "Raymond Bailer"}], "Zenfira \u0130badova": [{"room": "221", "speaker": "Can Oz", "session": "Session 1", "supervisor": "Quincy More"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 2", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 3", "supervisor": "Eve Fresnel"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 4", "supervisor": "Raymond Bailer"}], "Hyoseo Park": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 2", "supervisor": "Jurie Hwang"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 3", "supervisor": "Cengizhan Yilmaz"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 4", "supervisor": "Raymond Bailer"}], "Mehmet Kaan Biricik": [{"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 1", "supervisor": "Oscar Dass"}, {"room": "221", "speaker": "Can Oz", "session": "Session 2", "supervisor": "Quincy More"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 3", "supervisor": "Clayton Dowty"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 4", "supervisor": "Raymond Bailer"}], "Rana Basim Sabri": [{"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 1", "supervisor": "Oscar Dass"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 2", "supervisor": "Omer Kipmen"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 3", "supervisor": "Mercedes Vera"}, {"room": "111", "speaker": "Dr. Sevim Ozge Ozdemir", "session": "Session 4", "supervisor": "Raymond Bailer"}], "Efe Sahin": [{"room": "114", "speaker": "Oussama Najjar", "session": "Session 1", "supervisor": "Maqbool Ahmed"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 2", "supervisor": "Omer Kipmen"}, {"room": "221", "speaker": "Can Oz", "session": "Session 3", "supervisor": "Cameron Munce"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 4", "supervisor": "Eve Fresnel"}], "Anatolya Aklan": [{"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 1", "supervisor": "Eve Fresnel"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 2", "supervisor": "Milena Strakhova"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "114", "speaker": "Oussama Najjar", "session": "Session 4", "supervisor": "Mercedes Vera"}], "Sohoo Park": [{"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 1", "supervisor": "Chelsea Polanco"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 2", "supervisor": "Tracey Zimmerman"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Ronja Helmers": [{"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 1", "supervisor": "Chelsea Polanco"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 2", "supervisor": "Tracey Zimmerman"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 3", "supervisor": "Alisha Muir"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 4", "supervisor": "Brenda St. George"}], "rayan esfahani": [{"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 1", "supervisor": "Jurie Hwang"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 2", "supervisor": "Chelsea Polanco"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 3", "supervisor": "Amanda Galvao"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Omar Mahamud": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 2", "supervisor": "Chelsea Polanco"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 4", "supervisor": "Amanda Galvao"}], "Xinyue Qiu": [{"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 1", "supervisor": "Tracey Zimmerman"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 2", "supervisor": "Chelsea Polanco"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Yaseen Elgebely": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 2", "supervisor": "Chelsea Polanco"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 4", "supervisor": "Amanda Galvao"}], "Deniz Tanik": [{"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 1", "supervisor": "Jurie Hwang"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 2", "supervisor": "Alisha Muir"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 4", "supervisor": "Amanda Galvao"}], "Ahmed Allateef": [{"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 1", "supervisor": "Jurie Hwang"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 2", "supervisor": "Tracey Zimmerman"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Adam Schoenauer": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 2", "supervisor": "Tracey Zimmerman"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 4", "supervisor": "Brenda St. George"}], "Hamza Ahmad": [{"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 1", "supervisor": "Jurie Hwang"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 2", "supervisor": "Alisha Muir"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 4", "supervisor": "Amanda Galvao"}], "Arel Ozdemir": [{"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 1", "supervisor": "Jurie Hwang"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 2", "supervisor": "Alisha Muir"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 4", "supervisor": "Amanda Galvao"}], "Leah Helmers": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 2", "supervisor": "Tracey Zimmerman"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Arian Ozturk": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 2", "supervisor": "Tracey Zimmerman"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 3", "supervisor": "Daniel Akintoye"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 4", "supervisor": "Brenda St. George"}], "Emmanuel Bekdas": [{"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 1", "supervisor": "Milena Strakhova"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 2", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 3", "supervisor": "Eve Fresnel"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "Lila Bag": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 2", "supervisor": "Jurie Hwang"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 3", "supervisor": "Amanda Galvao"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "Aditya Jindal": [{"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 1", "supervisor": "Jurie Hwang"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 2", "supervisor": "Tracey Zimmerman"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 3", "supervisor": "Alisha Muir"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "Toprak Ko\u00e7yi\u011fit": [{"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 1", "supervisor": "Alisha Muir"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 2", "supervisor": "Tracey Zimmerman"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "115", "speaker": "Dr Saltuk Karayalcin", "session": "Session 4", "supervisor": "Daniel Akintoye"}], "Shreshtha Roy": [{"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 1", "supervisor": "Tracey Zimmerman"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 2", "supervisor": "Cengizhan Yilmaz"}, {"room": "221", "speaker": "Can Oz", "session": "Session 3", "supervisor": "Cameron Munce"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 4", "supervisor": "Clayton Dowty"}], "Minseo Kang": [{"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 1", "supervisor": "Jurie Hwang"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 2", "supervisor": "Tracey Zimmerman"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 3", "supervisor": "Alisha Muir"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 4", "supervisor": "Christopher O'connor"}], "Chaeeun Seung": [{"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 1", "supervisor": "Cengizhan Yilmaz"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 2", "supervisor": "Jurie Hwang"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 3", "supervisor": "Eda Saka"}, {"room": "113", "speaker": "Timothy Gr\u00fcnberg", "session": "Session 4", "supervisor": "Amanda Galvao"}], "Martin Davalos Cortez": [{"room": "221", "speaker": "Can Oz", "session": "Session 1", "supervisor": "Quincy More"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 2", "supervisor": "Jurie Hwang"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 3", "supervisor": "Eda Saka"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Rosha Karamzadeh": [{"room": "221", "speaker": "Can Oz", "session": "Session 1", "supervisor": "Quincy More"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 2", "supervisor": "Jurie Hwang"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 3", "supervisor": "Cengizhan Yilmaz"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Omar Mohamad Chebli": [{"room": "221", "speaker": "Can Oz", "session": "Session 1", "supervisor": "Quincy More"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 2", "supervisor": "Cengizhan Yilmaz"}, {"room": "311", "speaker": "Gaye Bumin", "session": "Session 3", "supervisor": "Clayton Dowty"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 4", "supervisor": "Oscar Dass"}], "Joongwan Choi": [{"room": "304", "speaker": "Jessica Carmikli", "session": "Session 1", "supervisor": "Rebecca Battistoni"}, {"room": "221", "speaker": "Can Oz", "session": "Session 2", "supervisor": "Quincy More"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Viktor Atanaskovic": [{"room": "304", "speaker": "Jessica Carmikli", "session": "Session 1", "supervisor": "Rebecca Battistoni"}, {"room": "221", "speaker": "Can Oz", "session": "Session 2", "supervisor": "Quincy More"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 3", "supervisor": "Eda Saka"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 4", "supervisor": "Cengizhan Yilmaz"}], "Alissa Shahzad": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "221", "speaker": "Can Oz", "session": "Session 3", "supervisor": "Cameron Munce"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 4", "supervisor": "Christopher O'connor"}], "Deniza Taalaibek": [{"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 1", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 2", "supervisor": "Jacob Barsness"}, {"room": "221", "speaker": "Can Oz", "session": "Session 3", "supervisor": "Cameron Munce"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Jiwon Lee": [{"room": "214", "speaker": "Todd Ashley", "session": "Session 1", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "221", "speaker": "Can Oz", "session": "Session 3", "supervisor": "Cameron Munce"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 4", "supervisor": "Brenda St. George"}], "Unai Reneses Iriarte": [{"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 1", "supervisor": "Oscar Dass"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 2", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 3", "supervisor": "Eve Fresnel"}, {"room": "221", "speaker": "Can Oz", "session": "Session 4", "supervisor": "Cameron Munce"}], "Elida Sahin": [{"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 1", "supervisor": "Milena Strakhova"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "221", "speaker": "Can Oz", "session": "Session 4", "supervisor": "Cameron Munce"}], "Yeeun Ko": [{"room": "214", "speaker": "Todd Ashley", "session": "Session 1", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "221", "speaker": "Can Oz", "session": "Session 4", "supervisor": "Cameron Munce"}], "Yebin Lee": [{"room": "214", "speaker": "Todd Ashley", "session": "Session 1", "supervisor": "Jacob Barsness"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 2", "supervisor": "Milena Strakhova"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 3", "supervisor": "Eve Fresnel"}, {"room": "221", "speaker": "Can Oz", "session": "Session 4", "supervisor": "Cameron Munce"}], "Ailana Mostert Denmon": [{"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 1", "supervisor": "Milena Strakhova"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "221", "speaker": "Can Oz", "session": "Session 4", "supervisor": "Cameron Munce"}], "Almira Tarakci": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 2", "supervisor": "Rebecca Battistoni"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 3", "supervisor": "Cengizhan Yilmaz"}, {"room": "221", "speaker": "Can Oz", "session": "Session 4", "supervisor": "Cameron Munce"}], "Junhyuk shim": [{"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 1", "supervisor": "Jurie Hwang"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 2", "supervisor": "Mark Roles"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 3", "supervisor": "Cengizhan Yilmaz"}, {"room": "221", "speaker": "Can Oz", "session": "Session 4", "supervisor": "Cameron Munce"}], "saffa eshon": [{"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 1", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 2", "supervisor": "Jacob Barsness"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Paloma Barcas": [{"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 1", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 2", "supervisor": "Jacob Barsness"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Anita Dulamea": [{"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 1", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 2", "supervisor": "Jacob Barsness"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Avesta Harman": [{"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 1", "supervisor": "Eve Fresnel"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 2", "supervisor": "Milena Strakhova"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Arsalan Hassen": [{"room": "214", "speaker": "Todd Ashley", "session": "Session 1", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Loreen Borden": [{"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 1", "supervisor": "Milena Strakhova"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 4", "supervisor": "Oscar Dass"}], "Max gottardo": [{"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 1", "supervisor": "Milena Strakhova"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Kayra Artam": [{"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 1", "supervisor": "Milena Strakhova"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Garrison O'Connor": [{"room": "214", "speaker": "Todd Ashley", "session": "Session 1", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 3", "supervisor": "Millicent Karimi"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Fatih Riansyah": [{"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 1", "supervisor": "Milena Strakhova"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 2", "supervisor": "Eve Fresnel"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Rashaad Muftie": [{"room": "214", "speaker": "Todd Ashley", "session": "Session 1", "supervisor": "Jacob Barsness"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 2", "supervisor": "Milena Strakhova"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 3", "supervisor": "Eve Fresnel"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 4", "supervisor": "Oscar Dass"}], "Hira Korkut": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 2", "supervisor": "Jacob Barsness"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 3", "supervisor": "Eve Fresnel"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 4", "supervisor": "Millicent Karimi"}], "Marina Alamdari": [{"room": "214", "speaker": "Todd Ashley", "session": "Session 1", "supervisor": "Jacob Barsness"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 2", "supervisor": "Milena Strakhova"}, {"room": "217", "speaker": "Selma Erge\u00e7", "session": "Session 3", "supervisor": "Eve Fresnel"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Baktash Ghourwal": [{"room": "311", "speaker": "Gaye Bumin", "session": "Session 1", "supervisor": "Omer Kipmen"}, {"room": "223", "speaker": "Corneliu Eftodi", "session": "Session 2", "supervisor": "Oscar Dass"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 3", "supervisor": "Christopher O'connor"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 4", "supervisor": "Millicent Karimi"}], "Haeju Yang": [{"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 1", "supervisor": "Jurie Hwang"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 2", "supervisor": "Mark Roles"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 3", "supervisor": "Cengizhan Yilmaz"}, {"room": "210", "speaker": "ilkerk kocyigit", "session": "Session 4", "supervisor": "Alisha Muir"}], "Rebecca Tripaldella": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 2", "supervisor": "Rebecca Battistoni"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 4", "supervisor": "Cengizhan Yilmaz"}], "Pietro Ennaboulssi": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 2", "supervisor": "Cengizhan Yilmaz"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 4", "supervisor": "Valerie Richards"}], "Liam Munce": [{"room": "305", "speaker": "Mayada El Sabah", "session": "Session 1", "supervisor": "Mark Roles"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 2", "supervisor": "Jurie Hwang"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 4", "supervisor": "Cengizhan Yilmaz"}], "Basak G\u00fcnd\u00fcz": [{"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 1", "supervisor": "Cengizhan Yilmaz"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 2", "supervisor": "Mark Roles"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "214", "speaker": "Todd Ashley", "session": "Session 4", "supervisor": "Christopher O'connor"}], "Joongyun Choi": [{"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 1", "supervisor": "Cengizhan Yilmaz"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 2", "supervisor": "Rebecca Battistoni"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 3", "supervisor": "Eda Saka"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 4", "supervisor": "Brenda St. George"}], "Tara Atanaskovic": [{"room": "304", "speaker": "Jessica Carmikli", "session": "Session 1", "supervisor": "Rebecca Battistoni"}, {"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 2", "supervisor": "Cengizhan Yilmaz"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 3", "supervisor": "Brenda St. George"}, {"room": "305", "speaker": "Mayada El Sabah", "session": "Session 4", "supervisor": "Eda Saka"}], "Jabu jiang": [{"room": "116", "speaker": "Cengizhan Yilmaz", "session": "Session 1", "supervisor": "Cengizhan Yilmaz"}, {"room": "313", "speaker": "Atakan \u00d6ztuncer", "session": "Session 2", "supervisor": "Jurie Hwang"}, {"room": "304", "speaker": "Jessica Carmikli", "session": "Session 3", "supervisor": "Valerie Richards"}, {"room": "315", "speaker": "Hafsa Zuberi", "session": "Session 4", "supervisor": "Millicent Karimi"}]};
 
-    const searchInput = document.getElementById('studentSearch');
-    const suggestionsBox = document.getElementById('suggestions');
-    const resultsDiv = document.getElementById('results');
-    const noResults = document.getElementById('noResults');
-    const displayName = document.getElementById('displayName');
+const names = Object.keys(DATA);
+const input = document.getElementById('searchInput');
+const suggestions = document.getElementById('suggestions');
+const result = document.getElementById('result');
+let activeIdx = -1;
 
-    function showStudent(student) {
-        displayName.textContent = student.n;
-        document.getElementById('s1').textContent = student.s[0] || 'Unassigned';
-        document.getElementById('s2').textContent = student.s[1] || 'Unassigned';
-        document.getElementById('s3').textContent = student.s[2] || 'Unassigned';
-        document.getElementById('s4').textContent = student.s[3] || 'Unassigned';
-        
-        resultsDiv.style.display = 'block';
-        noResults.style.display = 'none';
-        suggestionsBox.style.display = 'none';
-        searchInput.value = student.n;
+function getInitials(name) {
+  return name.trim().split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase();
+}
+
+function highlightMatch(name, query) {
+  if (!query) return name;
+  const idx = name.toLowerCase().indexOf(query.toLowerCase());
+  if (idx === -1) return name;
+  return name.slice(0, idx) + `<span class="suggestion-match">${name.slice(idx, idx + query.length)}</span>` + name.slice(idx + query.length);
+}
+
+function showSuggestions(query) {
+  if (!query.trim()) { suggestions.innerHTML = ''; return; }
+  const q = query.toLowerCase();
+  const matches = names.filter(n => n.toLowerCase().includes(q)).slice(0, 8);
+  if (!matches.length) { suggestions.innerHTML = ''; return; }
+  suggestions.innerHTML = matches.map((name, i) =>
+    `<div class="suggestion-item" data-name="${name}" data-idx="${i}">
+      <div class="avatar">${getInitials(name)}</div>
+      <span>${highlightMatch(name, query)}</span>
+    </div>`
+  ).join('');
+  activeIdx = -1;
+}
+
+function showResult(name) {
+  const sessions = DATA[name];
+  if (!sessions) { result.innerHTML = `<div class="no-result"><div class="icon">🔍</div><h3>Not found</h3><p>No student matched "${name}"</p></div>`; return; }
+  const sessionColors = ['s1','s2','s3','s4'];
+  const cards = sessions.map((s, i) => `
+    <div class="session-card ${sessionColors[i]}">
+      <div class="session-label">${s.session}</div>
+      <div>
+        <div class="room-tag">Room</div>
+        <div class="room-badge">${s.room}</div>
+      </div>
+      <div class="speaker-name">${s.speaker}</div>
+      <div class="supervisor-row">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        ${s.supervisor}
+      </div>
+    </div>
+  `).join('');
+  result.innerHTML = `
+    <div class="result-header">
+      <div class="result-avatar">${getInitials(name)}</div>
+      <div>
+        <div class="result-name">${name}</div>
+        <div class="result-subtitle">${sessions.length} sessions scheduled</div>
+      </div>
+    </div>
+    <div class="sessions-grid">${cards}</div>
+  `;
+}
+
+input.addEventListener('input', () => {
+  showSuggestions(input.value);
+  if (!input.value.trim()) result.innerHTML = '';
+});
+
+suggestions.addEventListener('click', e => {
+  const item = e.target.closest('.suggestion-item');
+  if (!item) return;
+  const name = item.dataset.name;
+  input.value = name;
+  suggestions.innerHTML = '';
+  showResult(name);
+});
+
+input.addEventListener('keydown', e => {
+  const items = suggestions.querySelectorAll('.suggestion-item');
+  if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = Math.min(activeIdx+1, items.length-1); items.forEach((el,i) => el.classList.toggle('active', i===activeIdx)); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = Math.max(activeIdx-1, 0); items.forEach((el,i) => el.classList.toggle('active', i===activeIdx)); }
+  else if (e.key === 'Enter') {
+    if (activeIdx >= 0 && items[activeIdx]) { const name = items[activeIdx].dataset.name; input.value = name; suggestions.innerHTML = ''; showResult(name); }
+    else {
+      const q = input.value.toLowerCase();
+      const exact = names.find(n => n.toLowerCase() === q) || names.find(n => n.toLowerCase().includes(q));
+      if (exact) { input.value = exact; suggestions.innerHTML = ''; showResult(exact); }
     }
+  }
+  else if (e.key === 'Escape') { suggestions.innerHTML = ''; }
+});
 
-    searchInput.addEventListener('input', (e) => {
-        const val = e.target.value.toLowerCase().trim();
-        suggestionsBox.innerHTML = '';
-        
-        if (val.length < 1) {
-            resultsDiv.style.display = 'none';
-            noResults.style.display = 'none';
-            suggestionsBox.style.display = 'none';
-            return;
-        }
-
-        const filtered = data.filter(s => s.n.toLowerCase().includes(val)).slice(0, 8);
-
-        if (filtered.length > 0) {
-            filtered.forEach(s => {
-                const div = document.createElement('div');
-                div.className = 'suggestion-item';
-                div.textContent = s.n;
-                div.onclick = () => showStudent(s);
-                suggestionsBox.appendChild(div);
-            });
-            suggestionsBox.style.display = 'block';
-            noResults.style.display = 'none';
-        } else {
-            suggestionsBox.style.display = 'none';
-            if (val.length > 2) noResults.style.display = 'block';
-            resultsDiv.style.display = 'none';
-        }
-    });
-
-    // Close suggestions when clicking outside
-    document.addEventListener('click', (e) => {
-        if (!searchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
-            suggestionsBox.style.display = 'none';
-        }
-    });
+document.addEventListener('click', e => { if (!e.target.closest('#searchInput') && !e.target.closest('#suggestions')) suggestions.innerHTML = ''; });
 </script>
-
 </body>
 </html>
